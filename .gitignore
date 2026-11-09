@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Shift Change author-only generated files
+/private/
+/release/
+
+# Player evidence must be committed despite the general log ignore rule.
+!/distrib/controller-boot.log

@@ -1,53 +1,87 @@
-# CYBERBLITZ 2026 Challenge Template
+# Shift Change
 
-> [!IMPORTANT]  
-> WIP
-> Remove this note and update README when challenge is ready.
+**Category:** Forensics
 
-## Instructions for use
+**Difficulty:** Easy–medium
 
-> [!NOTE]
-> Need a reference to an actual example challenge? Check out [commit2main/cybltz2026-example-challenge](https://github.com/commit2main/cybltz2026-example-challenge).
+**Author:** @eeugenewyj
 
-1. Copy the repository via ["Use this template"](https://github.com/new?template_name=cybltz2026-chall-template&template_owner=cyberh4ts).
-    - **Ensure your repository visibility is set to private!**
-    - Update the repository name to match your challenge name
-2. Push your challenge files.
-    - **Please use a standardised flag of `CYBLTZ2026{example_flag}` to prevent any leaks!** If you have a suggested flag, please let the EXCOs know privately so we can include it for the actual challenge release
-        - Is your flag hardcoded in the challenge files (e.g. steganography, crypto)? Provide the source files in `src/` and instructions on how to replace the flag in `README.md`
-    - [`distrib/`](distrib/) should contain the files you want to distribute to the participants (if applicable)
-    - [`src/`](src/) should contain files required to host your challenge or to create the distributable files (if applicable)
-        - e.g. Flask app, mp3 files, plaintext files, etc.
-3. Update Docker configuration (if applicable). [Need a guide?](https://docker-curriculum.com/)
-    - **You may delete the Docker files if your challenge does not require hosting**
-    - Update [`Dockerfile`](src/Dockerfile) such that it is a complete image that can run your challenge
-    - Update [`compose.yaml`](compose.yaml) to include any additional services required to host your challenge (e.g. database, etc.)
-4. **Remember to test your challenge first**!
-    - You can use `docker compose up` to test your hosted challenge locally
-    - Ensure the files in `distrib/` are sufficient for participants to solve the challenge
-5. **Add a writeup and solution files.**
-    - This will be used for the official writeup release after the competition, so make sure it is complete and easy to understand!
-    - Use the [`sol/`](sol/) directory to include solution files (if applicable).
-    - Update [`sol/README.md`](sol/README.md) with the writeup and instructions for the solution files
-6. **Update `README.md`**.
-    - Update the title ("CYBERBLITZ 2026 Challenge Template") to match your challenge name
-    - Remove the "Instructions for use" section
-    - Update the description, which will be used in the challenge listing
-    - Update the hints section (if applicable)
-    - Update the author section with your name or email or handle or LinkedIn or whatever
-7. Once your challenge is ready, **add `@commit2main` (0x4973616163) as an admin collaborator** to your repository and inform the EXCOs.
-    - You can add new collaborators from the "Settings" tab of your repository on Github, then "Collaborators and teams", then "Add people".
+## Challenge description
 
-## Challenge Description
+The night shift insists the building controller did nothing unusual. The maintenance team disagrees: a confidential record disappeared from its queue, and an unscheduled reboot interrupted the only export they can account for.
 
-Category: [e.g. Pwn, Web, Crypto, Forensics, Misc, etc.]
+The SOC preserved traffic from the controller network and recovered its boot log. Work out what left the building and reconstruct the missing maintenance record.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce dictum dolor nisl, vitae sodales magna dapibus vitae. Curabitur in facilisis turpis. Phasellus est nulla, hendrerit eu lobortis vel, pretium sit amet ex.
+Players receive `traffic.pcap` and `controller-boot.log`. All timestamps are UTC. The challenge is solvable entirely offline; no hosted service or Docker deployment is required.
+
+## Build and verify
+
+Use Python 3.10 or newer. From the repository root in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\src\requirements.txt
+.\.venv\Scripts\python.exe .\src\generate.py
+.\.venv\Scripts\python.exe .\sol\solve.py
+.\.venv\Scripts\python.exe .\src\check_release.py
+```
+
+The configured default flag is:
+
+```text
+CYBLTZ2026{5HiF75HiF75HiF75HiF75HiF7CCC}
+```
+
+The generator embeds that value in the maintenance record before compression. To create an optional separate build with another flag, override it through an environment variable, regenerate the evidence, and verify the exact expected value:
+
+```powershell
+$env:SHIFTCHANGE_FLAG = 'CYBLTZ2026{alternative_flag}'
+.\.venv\Scripts\python.exe .\src\generate.py --output-dir .\build\event --seed 482 --noise-count 180
+.\.venv\Scripts\python.exe .\src\check_release.py --output-dir .\build\event --expected-flag $env:SHIFTCHANGE_FLAG
+Remove-Item Env:\SHIFTCHANGE_FLAG
+```
+
+Keep alternative builds separate from the repository artifacts. An unset flag variable restores the configured default on the next build. `--flag-env NAME` selects another environment variable; `--output-dir PATH` writes an independent build under that directory.
+
+## Repository layout
+
+```text
+src/
+  generate.py            Offline evidence generator
+  check_release.py       Packaging and reconstruction checks
+  requirements.txt       Pinned Python dependency
+  CHALLENGE.md           Source for the player briefing
+distrib/
+  CHALLENGE.md           Player briefing
+  controller-boot.log    Player evidence
+  traffic.pcap           Player evidence
+sol/
+  solve.py               Independent reference solver
+  README.md              Solution writeup
+private/
+  manifest.json          Generated author-only answer and metadata; ignored
+release/
+  shiftchange-player.zip Generated player archive; ignored
+```
+
+Distribute only `release/shiftchange-player.zip`, or the three files in `distrib/`. The ZIP is built from an explicit three-file allowlist. Author scripts, solution files, and private metadata are excluded.
+
+For the separate event build above, distribute `build/event/release/shiftchange-player.zip` or its `build/event/distrib/` files.
+
+## Construction and checks
+
+One zlib-compressed maintenance JSON record is divided into 12-byte chunks and encoded as Base32 DNS query labels. The export spans two controller boots. The compressed spool survives the reboot, while its local sequence counter resets to zero. Players must identify the controller, separate the boot sessions, remove repeated queries, and order fragments within each session before decompressing the complete record.
+
+The capture includes unrelated DNS queries, health telemetry, another controller using the same archive domain, reordered fragments, and retries. The boot log supplies the session boundaries, codec, record length, and SHA-256 for verification.
+
+The checker verifies packaging, independent record recovery, missing-fragment rejection, duplicate handling, counter collisions, and reproducible temporary builds. Use the same seed, flag, Python environment, and dependency versions to reproduce the evidence. Packet generation and solving are offline; [Scapy's PCAP tools](https://scapy.readthedocs.io/en/stable/usage.html#importing-and-exporting-data) write and read the capture.
+
+Before an event, have someone solve the player ZIP without the author files to calibrate difficulty. This blind playtest is separate from the automated checks.
 
 ## Hints
 
-- Add any hints if you wish to, or remove this section if not
+Release these progressively:
 
-## Author
-
-@johndoe
+1. The maintenance export and reboot refer to the same controller. Compare the log timestamps with the capture.
+2. A sequence number identifies a fragment only within one boot. The same number can refer to different bytes after a reboot.
+3. Extract archive queries, deduplicate and sort within each boot, decode each Base32 label, join both sessions, then decompress once with zlib. Check the recovered record against the logged digest.

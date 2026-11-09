@@ -1,0 +1,12 @@
+# Recovered controller supervisor log. All timestamps are UTC.
+2026-11-08T03:58:55Z BOOT controller=ctrl-12 ip=10.24.8.77 boot_id=99120001 reason=scheduled
+2026-11-08T03:59:00Z BOOT controller=ctrl-07 ip=10.24.8.42 boot_id=8ac10001 reason=scheduled
+2026-11-08T03:59:02Z NETWORK controller=ctrl-07 resolver=10.24.8.53
+2026-11-08T03:59:04Z SPOOL_OPEN controller=ctrl-07 record=mnt-482 route=archive.sync.facility.test codec=base32+zlib chunk_bytes=12 counter_scope=boot
+2026-11-08T03:59:05Z SPOOL_DIGEST controller=ctrl-07 record=mnt-482 bytes=666 sha256=d9e047005bc708299290b4dca4c4fdbf478739803a7f42eef807b0f1e6260bbb
+2026-11-08T04:00:00Z SPOOL_TX controller=ctrl-07 record=mnt-482 counter=0000
+2026-11-08T04:00:48Z WATCHDOG controller=ctrl-07 event=unexpected-restart spool=persistent
+2026-11-08T04:01:00Z BOOT controller=ctrl-07 ip=10.24.8.42 boot_id=8ac10002 reason=watchdog
+2026-11-08T04:01:02Z NETWORK controller=ctrl-07 resolver=10.24.8.53
+2026-11-08T04:01:04Z SPOOL_RESUME controller=ctrl-07 record=mnt-482 counter=0000 spool_cursor=retained compressor=resume
+2026-11-08T04:02:00Z SPOOL_CLOSE controller=ctrl-07 record=mnt-482 status=acknowledged
