@@ -2,9 +2,11 @@
 
 **Category:** Forensics
 
-**Difficulty:** Easy–medium
+**Difficulty:** Medium
 
 **Author:** @eeugenewyj
+
+**Video Link:** https://youtu.be/sIJ82Y8rxd8
 
 ## Challenge description
 
@@ -79,8 +81,6 @@ The checker verifies packaging, independent record recovery, missing-fragment re
 Before an event, have someone solve the player ZIP without the author files to calibrate difficulty. This blind playtest is separate from the automated checks.
 
 ## Hints
-
-Release these progressively:
 
 1. The maintenance export and reboot refer to the same controller. Compare the log timestamps with the capture.
 2. A sequence number identifies a fragment only within one boot. The same number can refer to different bytes after a reboot.
